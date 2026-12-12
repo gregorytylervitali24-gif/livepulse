@@ -1,9 +1,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: mysql-config
+  name: mysql-configmap
 data:
-  MYSQL_DATABASE: appdb
-  MYSQL_USER: appuser
-  MYSQL_PASSWORD: apppass
-  MYSQL_ROOT_PASSWORD: rootpass
+  MYSQL_DATABASE: livepulsedb
+  MYSQL_USER: livepulse_user
+  MYSQL_PASSWORD: livepulse_password
+  MYSQL_ROOT_PASSWORD: rootpassword
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql-service:3306/livepulsedb

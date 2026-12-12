@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livepulse-webapp
+  labels:
+    app: livepulse-webapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: livepulse-webapp
+  template:
+    metadata:
+      labels:
+        app: livepulse-webapp
+    spec:
+      containers:
+        - name: livepulse-webapp
+          image: eclipse-temurin:21-jdk
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              curl -u admin:admin123 -fSL http://nexus-service:8081/repository/maven-releases/com/example/livepulse-backend/1.0.0/livepulse-backend-1.0.0.jar -o /app/livepulse-backend.jar &&
+              echo "Hello World from LivePulse Spring Boot + MySQL Webapp (DB: $SPRING_DATASOURCE_URL)" > /app/index.html &&
+              jwebserver -b 0.0.0.0 -p 8080 -d /app
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: mysql-configmap
+          volumeMounts:
+            - name: app-storage
+              mountPath: /app
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            claimName: livepulse-pvc
